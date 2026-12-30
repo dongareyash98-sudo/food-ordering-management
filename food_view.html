@@ -1,0 +1,26 @@
+{% extends 'index.html' %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3"><h1>{{ e.title }} <small class="fs-6">{{ total }} records</small></h1>
+  {% if can_edit(kind) %}<a class="btn btn-primary align-self-center" href="{{ url_for('add', kind=kind) }}">Add new</a>{% endif %}</div>
+<form class="row g-2 mb-3">
+  <div class="col-md-6"><input class="form-control" name="q" value="{{ q }}" placeholder="Search"></div>
+  <div class="col-md-4"><select class="form-select" name="f"><option value="">{{ label }}: all</option>
+    {% for v, text in filters %}<option value="{{ v }}" {% if v == f %}selected{% endif %}>{{ text }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><button class="btn btn-primary w-100">Search</button></div>
+</form>
+<div class="panel table-responsive"><table class="table table-hover align-middle mb-0">
+  <tr>{% for c in e.cols %}<th>{{ c|title }}</th>{% endfor %}{% if can_edit(kind) %}<th>Actions</th>{% endif %}</tr>
+  {% for row in rows %}<tr>
+    {% for c in e.cols %}<td>{{ row[c] }}</td>{% endfor %}
+    {% if can_edit(kind) %}<td class="text-nowrap d-flex gap-2">
+      <a class="btn btn-sm btn-outline-dark" href="{{ url_for('add', kind=kind, rid=row.id) }}">Edit</a>
+      <form method="post" action="{{ url_for('delete', kind=kind, rid=row.id) }}" onsubmit="return confirm('Delete this record?')">
+        <input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn btn-sm btn-outline-danger">Delete</button></form>
+    </td>{% endif %}
+  </tr>{% else %}<tr><td colspan="7">No records found. Clear the search to see all.</td></tr>{% endfor %}
+</table></div>
+<ul class="pagination mt-3 flex-wrap">
+  {% for n in range(1, pages + 1) %}<li class="page-item {{ 'active' if n == page }}">
+    <a class="page-link" href="{{ url_for('view', kind=kind, page=n, q=q, f=f) }}">{{ n }}</a></li>{% endfor %}
+</ul>
+{% endblock %}
